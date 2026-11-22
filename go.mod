@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/itchio/arkive v0.0.0-20260424164943-5eabdbdce5c8
-	github.com/itchio/dash v0.0.0-20261014004205-9eedde9ffa6f
+	github.com/itchio/dash v0.0.0-20261122053245-4548a4c968e6
 	github.com/itchio/dmcunrar-go v0.0.0-20260417004436-431599c00729
 	github.com/itchio/headway v0.0.0-20251229214354-da882c8b5dd4
 	github.com/itchio/httpkit v0.0.0-20261014001543-804157f68bf3
@@ -17,7 +17,6 @@ require (
 )
 
 require (
-	github.com/basgys/goxml2json v1.1.0 // indirect
 	github.com/certifi/gocertifi v0.0.0-20210507211836-431795d63e8d // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
@@ -38,15 +37,16 @@ require (
 	github.com/gogs/chardet v0.0.0-20211120154057-b7413eaefb8f // indirect
 	github.com/itchio/go-brotli v0.0.0-20190702114328-3f28d645a45c // indirect
 	github.com/itchio/kompress v0.0.0-20200301155538-5c2eecce9e51 // indirect
-	github.com/itchio/lake v0.0.0-20261014002703-c21855d4ccaf // indirect
+	github.com/itchio/lake v0.0.0-20261122050844-c3a57f1b367d // indirect
 	github.com/itchio/ox v0.0.0-20200826161350-12c6ca18d236 // indirect
-	github.com/itchio/pelican v0.0.0-20260515051627-03ecc612cf1c // indirect
+	github.com/itchio/pelican v0.0.0-20261104233745-f575d787f608 // indirect
 	github.com/itchio/screw v0.0.0-20260221011136-e674b460b040 // indirect
 	github.com/itchio/spellbook v0.0.0-20260223022740-4f847d058148 // indirect
 	github.com/itchio/wizardry v0.0.0-20260222230103-ec734b409e9c // indirect
 	github.com/klauspost/compress v1.18.7 // indirect
 	github.com/oxtoacart/bpool v0.0.0-20190530202638-03653db5a59c // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
+	github.com/ulikunitz/xz v0.5.16 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/otel v1.41.0 // indirect
 	go.opentelemetry.io/otel/metric v1.41.0 // indirect
