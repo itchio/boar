@@ -233,11 +233,11 @@ func getStrategy(ext string) Strategy {
 		return StrategyZip
 	case ".tar":
 		return StrategyTar
-	case ".tar.gz":
+	case ".tar.gz", ".tgz":
 		return StrategyTarGz
-	case ".tar.bz2":
+	case ".tar.bz2", ".tbz2":
 		return StrategyTarBz2
-	case ".tar.xz":
+	case ".tar.xz", ".txz":
 		return StrategyTarXz
 	case ".dmg":
 		return StrategyDmg
