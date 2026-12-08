@@ -23,7 +23,7 @@ import (
 )
 
 func main() {
-	version := "1.10.0"
+	version := "1.11.0"
 	osarches := []string{
 		"linux-amd64",
 		"linux-arm64",
