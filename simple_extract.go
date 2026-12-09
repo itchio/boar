@@ -10,17 +10,31 @@ import (
 )
 
 type SimpleExtractParams struct {
-	ArchivePath       string
+	// Exactly one of ArchivePath and ArchiveFile must be set.
+	// ArchivePath is opened with eos.Open and closed when done.
+	ArchivePath string
+	// ArchiveFile is an already-open archive; the caller keeps ownership
+	// and closes it.
+	ArchiveFile eos.File
+
 	DestinationFolder string
 	Consumer          *state.Consumer
 }
 
 func SimpleExtract(ctx context.Context, params *SimpleExtractParams) (*savior.ExtractorResult, error) {
-	f, err := eos.Open(ctx, params.ArchivePath, option.WithConsumer(params.Consumer))
-	if err != nil {
-		return nil, errors.WithStack(err)
+	if (params.ArchivePath == "") == (params.ArchiveFile == nil) {
+		return nil, errors.New("SimpleExtract: exactly one of ArchivePath and ArchiveFile must be set")
 	}
-	defer f.Close()
+
+	f := params.ArchiveFile
+	if f == nil {
+		var err error
+		f, err = eos.Open(ctx, params.ArchivePath, option.WithConsumer(params.Consumer))
+		if err != nil {
+			return nil, errors.WithStack(err)
+		}
+		defer f.Close()
+	}
 
 	ai, err := Probe(ProbeParams{
 		Consumer: params.Consumer,
