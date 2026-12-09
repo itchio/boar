@@ -7,7 +7,7 @@ require (
 	github.com/itchio/dash v0.0.0-20261122053245-4548a4c968e6
 	github.com/itchio/dmcunrar-go v0.0.0-20260417004436-431599c00729
 	github.com/itchio/headway v0.0.0-20251229214354-da882c8b5dd4
-	github.com/itchio/httpkit v0.0.0-20261014001543-804157f68bf3
+	github.com/itchio/httpkit v0.0.0-20261209005224-740cf4079914
 	github.com/itchio/lzma v0.0.0-20190703113020-d3e24e3e3d49
 	github.com/itchio/savior v0.0.0-20261014002740-9a7f4832f631
 	github.com/itchio/sevenzip-go v0.0.0-20261208212414-686a393c6945
@@ -21,7 +21,6 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/detailyang/go-fallocate v0.0.0-20180908115635-432fa640bd2e // indirect
-	github.com/efarrer/iothrottler v0.0.3 // indirect
 	github.com/getlantern/context v0.0.0-20220418194847-3d5e7a086201 // indirect
 	github.com/getlantern/errors v1.0.4 // indirect
 	github.com/getlantern/golog v0.0.0-20230503153817-8e72de7e0a65 // indirect
