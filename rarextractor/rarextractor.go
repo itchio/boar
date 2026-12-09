@@ -17,6 +17,7 @@ import (
 
 type RarExtractor interface {
 	savior.Extractor
+	Free()
 }
 
 type rarExtractor struct {
@@ -233,6 +234,13 @@ func (re *rarExtractor) Resume(checkpoint *savior.ExtractorCheckpoint, sink savi
 	re.free()
 
 	return res, nil
+}
+
+// Free releases the rar archive. Resume does this itself once it
+// finishes; call Free for an extractor that won't be resumed. It is safe
+// to call more than once.
+func (re *rarExtractor) Free() {
+	re.free()
 }
 
 func (re *rarExtractor) free() {

@@ -144,6 +144,8 @@ func Probe(params ProbeParams) (*Info, error) {
 
 	// now actually try to open it
 	ex, err := info.GetExtractor(file, consumer)
+	// the extractor is only used for probing; callers make their own
+	defer func() { freeExtractor(ex) }()
 	if err != nil {
 		switch strategy {
 		case StrategySevenZipUnsure:
@@ -185,6 +187,7 @@ func Probe(params ProbeParams) (*Info, error) {
 		}
 
 		if useNativeDecompressor {
+			freeExtractor(ex)
 			ex, err = info.GetExtractor(file, consumer)
 			if err != nil {
 				return nil, errors.Wrap(err, "getting extractor for file")
@@ -210,6 +213,17 @@ func Probe(params ProbeParams) (*Info, error) {
 	}
 
 	return info, nil
+}
+
+// newSzExtractor is swapped out by tests to observe 7-zip extractors.
+var newSzExtractor = szextractor.New
+
+// freeExtractor releases native resources held by an extractor that
+// won't be resumed. Extractors without any are left alone.
+func freeExtractor(ex savior.Extractor) {
+	if f, ok := ex.(interface{ Free() }); ok {
+		f.Free()
+	}
 }
 
 func getExt(file eos.File, consumer *state.Consumer) string {
@@ -282,7 +296,7 @@ func (ai *Info) GetExtractor(file eos.File, consumer *state.Consumer) (savior.Ex
 		}
 		return tarextractor.New(xs), nil
 	case StrategySevenZip, StrategySevenZipUnsure, StrategyDmg:
-		szex, err := szextractor.New(file, consumer)
+		szex, err := newSzExtractor(file, consumer)
 		if err != nil {
 			return nil, errors.Wrap(err, "creating 7-zip extractor")
 		}
@@ -292,9 +306,11 @@ func (ai *Info) GetExtractor(file eos.File, consumer *state.Consumer) (savior.Ex
 		// cf. https://github.com/itchio/itch/issues/1700
 		case "elf":
 			// won't extract ELF executables
+			szex.Free()
 			return nil, errors.New("refusing to extract ELF file")
 		case "pe":
 			// won't extract PE executables
+			szex.Free()
 			return nil, errors.New("refusing to extract PE file")
 		default:
 			return szex, nil

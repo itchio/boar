@@ -10,8 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/itchio/boar/szextractor"
 	"github.com/itchio/headway/state"
 	"github.com/itchio/httpkit/eos"
+	"github.com/itchio/savior"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -145,6 +147,63 @@ func Test_RealFiles(t *testing.T) {
 			}
 
 			assert.EqualValues(t, expectedType, ai.Format)
+		})
+	}
+}
+
+type freeCounter struct {
+	savior.Extractor
+	frees int
+}
+
+func (f *freeCounter) Free() { f.frees++ }
+
+func TestFreeExtractor(t *testing.T) {
+	fc := &freeCounter{}
+	freeExtractor(fc)
+	assert.Equal(t, 1, fc.frees)
+
+	// extractors without native resources and nil are ignored
+	assert.NotPanics(t, func() {
+		freeExtractor(nil)
+		freeExtractor(struct{ savior.Extractor }{})
+	})
+}
+
+// Probe only looks at the archive, so every 7-zip extractor it opens must
+// be freed by the time it returns: the one it keeps, one it replaces with
+// a native decompressor, and one it refuses as an executable.
+func TestProbeFreesSevenZipExtractors(t *testing.T) {
+	var created []szextractor.SzExtractor
+	orig := newSzExtractor
+	newSzExtractor = func(file eos.File, consumer *state.Consumer) (szextractor.SzExtractor, error) {
+		ex, err := orig(file, consumer)
+		if err == nil {
+			created = append(created, ex)
+		}
+		return ex, err
+	}
+	defer func() { newSzExtractor = orig }()
+
+	for _, tc := range []struct{ name, path string }{
+		{"7z kept", filepath.Join("testdata", "7z-7z")},
+		{"zip replaced by native", filepath.Join("testdata", "7z-zip")},
+		{"executable refused", os.Args[0]},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			created = nil
+			file, err := eos.Open(context.Background(), tc.path)
+			assert.NoError(t, err)
+			defer file.Close()
+
+			_, err = Probe(ProbeParams{File: file, Consumer: &state.Consumer{}})
+			assert.NoError(t, err)
+
+			assert.NotEmpty(t, created)
+			for _, ex := range created {
+				_, err := ex.Resume(nil, &savior.NopSink{})
+				assert.ErrorContains(t, err, "freed")
+			}
 		})
 	}
 }

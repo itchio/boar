@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/itchio/boar"
+	"github.com/itchio/headway/state"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -79,4 +80,17 @@ func TestSimpleExtractNeedsExactlyOneArchive(t *testing.T) {
 		DestinationFolder: t.TempDir(),
 	})
 	assert.Error(t, err)
+}
+
+func TestSimpleExtractUnrecognizedFile(t *testing.T) {
+	dir := t.TempDir()
+	notArchive := filepath.Join(dir, "notes.txt")
+	require.NoError(t, os.WriteFile(notArchive, []byte("just some text, not an archive\n"), 0o644))
+
+	_, err := boar.SimpleExtract(context.Background(), &boar.SimpleExtractParams{
+		ArchivePath:       notArchive,
+		DestinationFolder: filepath.Join(dir, "out"),
+		Consumer:          &state.Consumer{},
+	})
+	assert.ErrorContains(t, err, "not a recognized archive")
 }

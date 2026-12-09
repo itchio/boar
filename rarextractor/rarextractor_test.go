@@ -55,3 +55,22 @@ func generateEncryptedArchive(t *testing.T) string {
 
 	return archivePath
 }
+
+func TestFree(t *testing.T) {
+	archiveBytes, err := os.ReadFile(filepath.Join("..", "testdata", "winrar-rar5"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ex, err := New(memfs.New(archiveBytes, "free.rar"), nil)
+	if err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+
+	ex.Free()
+	ex.Free()
+
+	if _, err := ex.Resume(nil, &savior.NopSink{}); err == nil {
+		t.Fatal("Resume() after Free() error = nil, want error")
+	}
+}

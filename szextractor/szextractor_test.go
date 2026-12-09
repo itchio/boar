@@ -77,3 +77,17 @@ func TestSzExtractorEncryptedEntries(t *testing.T) {
 		t.Fatalf("got %v, want sz.ErrNeedPassword", err)
 	}
 }
+
+func TestSzExtractorFree(t *testing.T) {
+	sink := checker.MakeTestSinkAdvanced(4)
+	file := memfs.New(checker.MakeZip(t, sink), "free_test.zip")
+
+	ex, err := szextractor.New(file, &state.Consumer{})
+	must(t, err)
+
+	ex.Free()
+	ex.Free()
+
+	_, err = ex.Resume(nil, &savior.NopSink{})
+	assert.ErrorContains(t, err, "freed")
+}

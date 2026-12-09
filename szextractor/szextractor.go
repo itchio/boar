@@ -41,6 +41,7 @@ func SetDepChannel(channel string) {
 type SzExtractor interface {
 	savior.Extractor
 	GetFormat() string
+	Free()
 }
 
 type szExtractor struct {
@@ -439,6 +440,13 @@ func (sc *szCallbacks) GetStream(item *sz.Item) (*sz.OutStream, error) {
 }
 
 // internal methods
+
+// Free releases the 7-zip archive and stream. Resume does this itself
+// once it finishes; call Free for an extractor that won't be resumed.
+// It is safe to call more than once.
+func (se *szExtractor) Free() {
+	se.free()
+}
 
 func (se *szExtractor) free() {
 	if se.freed {

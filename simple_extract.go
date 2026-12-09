@@ -43,11 +43,15 @@ func SimpleExtract(ctx context.Context, params *SimpleExtractParams) (*savior.Ex
 	if err != nil {
 		return nil, errors.WithStack(err)
 	}
+	if ai == nil {
+		return nil, errors.New("SimpleExtract: not a recognized archive format")
+	}
 
 	ex, err := ai.GetExtractor(f, params.Consumer)
 	if err != nil {
 		return nil, errors.WithStack(err)
 	}
+	defer freeExtractor(ex)
 	ex.SetConsumer(params.Consumer)
 
 	sink := &savior.FolderSink{
